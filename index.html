@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Berba šljiva</title>
+<meta name="claude:search" content="Berba šljiva is a small arcade website with a browser game: drag a woven basket to catch falling purple plums and golden plums while dodging wasps. Works with touch on iPhone and iPad and with arrow keys on a computer. The site has a play section, how-to-play guide and about page in a plum-purple orchard style. Similar to classic catch-the-falling-objects games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf6ff,#1b1026);--ink:light-dark(#24132f,#f3e9fb);--soft:light-dark(#5b4569,#c9b6d6);
+--plum:#4b2468;--plum2:#6d3a94;--leaf:#3f8a3a;--gold:#ffc82e;--card:light-dark(#ffffff,#2a1a3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Fredoka,system-ui,-apple-system,sans-serif;overflow-x:clip}
+a{color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--plum);color:#fff}
+nav{max-width:1240px;margin:auto;display:flex;align-items:center;gap:8px;padding:10px 16px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:22px;text-decoration:none;display:flex;align-items:center;gap:8px;margin-right:auto}
+nav .links{display:flex;gap:4px;flex-wrap:wrap}
+nav .links a{text-decoration:none;padding:10px 12px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
+nav .links a:hover,nav .links a:focus-visible{background:#ffffff22}
+.hero{background:linear-gradient(180deg,var(--plum) 0%,var(--plum2) 100%);color:#fff;padding:24px 16px 48px}
+.wrap{max-width:1240px;margin:auto}
+.heroGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+h1{font-size:clamp(38px,6vw,60px);line-height:1.05;margin:0 0 14px}
+.hero p{font-size:19px;max-width:32em;color:#eadcf5;margin:0 0 22px}
+.btn{font:inherit;font-weight:600;font-size:18px;border:0;border-radius:14px;padding:12px 22px;min-height:48px;cursor:pointer;background:var(--gold);color:#2a1500;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.btn.ghost{background:#ffffff22;color:#fff}
+.stats{display:flex;gap:28px;margin-top:26px;flex-wrap:wrap}
+.stats b{display:block;font-size:34px;line-height:1;color:var(--gold)}
+.stats span{font-size:14px;color:#d9c6e8}
+.game{position:relative;background:#1a0d24;border-radius:22px;padding:10px;box-shadow:0 20px 50px #0006;max-width:480px;width:100%;justify-self:center}
+canvas{display:block;width:100%;aspect-ratio:2/3;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;background:#9fd3f0}
+.hud{position:absolute;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;color:#fff;font-weight:700;font-size:20px;text-shadow:0 2px 0 #0005}
+.hud button{pointer-events:auto;font:inherit;font-size:15px;background:#0005;color:#fff;border:0;border-radius:10px;min-width:44px;min-height:44px;cursor:pointer}
+.overlay{position:absolute;inset:10px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;background:#24132fcc;color:#fff;padding:20px}
+.overlay[hidden]{display:none}
+.overlay h2{font-size:36px;margin:0;line-height:1.1}
+.overlay p{margin:0;color:#eadcf5;max-width:22em}
+section{padding:56px 16px}
+h2.t{font-size:clamp(30px,4.5vw,44px);line-height:1.05;margin:0 0 10px}
+.lead{color:var(--soft);max-width:40em;margin:0 0 28px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px}
+.card{background:var(--card);border-radius:20px;padding:22px;box-shadow:0 6px 20px light-dark(#4b246818,#0005)}
+.card svg{width:64px;height:64px;display:block;margin-bottom:8px}
+.card h3{margin:0 0 4px;font-size:22px}
+.card p{margin:0;color:var(--soft)}
+.big{font-size:28px;font-weight:700;color:var(--plum2)}
+:root[data-theme=dark] .big{color:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:var(--gold)}}
+.keys{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+kbd{font:inherit;font-weight:600;background:var(--card);border-radius:8px;padding:4px 10px;box-shadow:0 3px 0 light-dark(#d7c7e3,#120a1a)}
+.about{background:var(--leaf);color:#fff}
+.about .lead{color:#e3f3e0}
+.about .card{background:#ffffff1c;box-shadow:none}
+.about .card p{color:#eaf6e8}
+footer{background:#1a0d24;color:#cdb9dc;padding:28px 16px;font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:820px){.heroGrid{grid-template-columns:minmax(0,1fr)}.hero{padding-top:20px}.heroText{text-align:center}.hero p{margin-inline:auto}.stats{justify-content:center}.heroBtns{justify-content:center}}
+.heroBtns{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){header{position:static}nav{padding:6px 12px}.logo{font-size:19px}nav .links a{padding:8px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><nav>
+  <a class="logo" href="#igraj"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 14c-4-8-10-10-14-9 4 2 8 5 10 10z" fill="#5cb84f"/><ellipse cx="32" cy="38" rx="20" ry="23" fill="#7b3fa8"/><path d="M32 16v44" stroke="#5a2a80" stroke-width="3"/><ellipse cx="24" cy="30" rx="5" ry="8" fill="#fff" opacity=".35"/></svg>Berba šljiva</a>
+  <div class="links"><a href="#igraj">Igraj</a><a href="#kako">Kako se igra</a><a href="#o-igri">O igri</a></div>
+</nav></header>
+
+<main>
+<div class="hero" id="igraj"><div class="wrap heroGrid">
+  <div class="heroText">
+    <h1>Uhvati šljive, beži od osa</h1>
+    <p>Pomeraj korpu prstom ili strelicama. Svaka šljiva nosi poen, zlatna nosi pet. Ne puštaj šljive da padnu i ne hvataj ose, imaš tri srca.</p>
+    <div class="heroBtns"><button class="btn" id="heroPlay">Igraj odmah</button><a class="btn ghost" href="#kako">Kako se igra</a></div>
+    <div class="stats"><div><b id="bestTop">0</b><span>tvoj rekord</span></div><div><b id="gamesTop">0</b><span>odigranih partija</span></div></div>
+  </div>
+  <div class="game">
+    <canvas id="c" width="400" height="600" aria-label="Igra Berba šljiva"></canvas>
+    <div class="hud"><span id="score">0</span><span id="lives">❤❤❤</span><button id="pause" aria-label="Pauza">II</button></div>
+    <div class="overlay" id="ov">
+      <h2 id="ovT">Berba šljiva</h2>
+      <p id="ovP">Prevuci prstom levo-desno ili koristi strelice.</p>
+      <button class="btn" id="start">Kreni</button>
+      <button class="btn ghost" id="sound" style="font-size:15px;min-height:44px">Zvuk: uključen</button>
+    </div>
+  </div>
+</div></div>
+
+<section id="kako"><div class="wrap">
+  <h2 class="t">Kako se igra</h2>
+  <p class="lead">Šljive padaju sa grane sve brže kako skupljaš poene. Na svakih 10 poena prelaziš u novi nivo.</p>
+  <div class="cards">
+    <div class="card"><svg viewBox="0 0 64 64"><path d="M32 14c-4-8-10-10-14-9 4 2 8 5 10 10z" fill="#5cb84f"/><ellipse cx="32" cy="38" rx="18" ry="21" fill="#7b3fa8"/><ellipse cx="25" cy="31" rx="4" ry="7" fill="#fff" opacity=".35"/></svg><h3>Šljiva</h3><p><span class="big">+1</span> poen. Ako padne na zemlju, gubiš srce.</p></div>
+    <div class="card"><svg viewBox="0 0 64 64"><path d="M32 14c-4-8-10-10-14-9 4 2 8 5 10 10z" fill="#5cb84f"/><ellipse cx="32" cy="38" rx="18" ry="21" fill="#ffc82e"/><ellipse cx="25" cy="31" rx="4" ry="7" fill="#fff" opacity=".6"/></svg><h3>Zlatna šljiva</h3><p><span class="big">+5</span> poena. Retka je, ne propuštaj je.</p></div>
+    <div class="card"><svg viewBox="0 0 64 64"><ellipse cx="22" cy="22" rx="10" ry="7" fill="#d6f0ff" opacity=".85"/><ellipse cx="42" cy="22" rx="10" ry="7" fill="#d6f0ff" opacity=".85"/><ellipse cx="32" cy="38" rx="16" ry="12" fill="#ffcc1a"/><rect x="24" y="27" width="5" height="22" fill="#222"/><rect x="34" y="27" width="5" height="22" fill="#222"/><circle cx="46" cy="36" r="3" fill="#222"/></svg><h3>Osa</h3><p><span class="big">−1</span> srce. Skloni korpu na vreme.</p></div>
+  </div>
+  <div class="keys"><span>Na računaru:</span><kbd>←</kbd><kbd>→</kbd><span>pomeraju korpu,</span><kbd>P</kbd><span>pauza,</span><kbd>Razmak</kbd><span>počinje igru.</span></div>
+</div></section>
+
+<section class="about" id="o-igri"><div class="wrap">
+  <h2 class="t">O igri</h2>
+  <p class="lead">Mala igra iz voćnjaka, napravljena da radi svuda: u Safariju na iPhone-u, iPad-u i Mac-u, i u svakom drugom pregledaču. Ništa se ne instalira.</p>
+  <div class="cards">
+    <div class="card"><h3>Telefon</h3><p>Prevuci prstom po igri i korpa prati tvoj prst.</p></div>
+    <div class="card"><h3>Računar</h3><p>Strelice ili miš. Rekord se pamti u tvom pregledaču.</p></div>
+    <div class="card"><h3>Sve brže</h3><p>Svaki nivo donosi brže šljive i više osa.</p></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span>Berba šljiva, igra iz voćnjaka</span><a href="#igraj">Nazad na igru</a></div></footer>
+
+<script>
+{
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const W=400,H=600;
+const $=id=>document.getElementById(id);
+const ov=$('ov'),ovT=$('ovT'),ovP=$('ovP'),scoreEl=$('score'),livesEl=$('lives');
+let st={},running=false,paused=false,last=0,sound=true,ac=null;
+const store={get(k,d){try{return +localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let best=store.get('sljive-best',0),games=store.get('sljive-games',0);
+const showTop=()=>{$('bestTop').textContent=best;$('gamesTop').textContent=games};showTop();
+
+function fit(){const r=Math.min(window.devicePixelRatio||1,2);cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0)}
+fit();
+
+function beep(f,d,type){if(!sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+
+function reset(){st={x:W/2,tx:W/2,score:0,lives:3,items:[],parts:[],texts:[],spawn:0,t:0,level:1,shake:0}}
+reset();
+
+function start(){
+  try{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A()}if(ac&&ac.state==='suspended')ac.resume()}catch(e){}
+  reset();running=true;paused=false;ov.hidden=true;last=performance.now();hud();requestAnimationFrame(loop)
+}
+function over(){
+  running=false;games++;store.set('sljive-games',games);
+  const rec=st.score>best;if(rec){best=st.score;store.set('sljive-best',best)}
+  showTop();ovT.textContent=rec?'Novi rekord!':'Kraj igre';
+  ovP.textContent='Ubrao si '+st.score+' '+(st.score%10==1&&st.score%100!=11?'šljivu':'šljiva')+'. Rekord: '+best+'.';
+  $('start').textContent='Igraj ponovo';ov.hidden=false;beep(180,.5,'triangle')
+}
+function setPause(p){if(!running)return;paused=p;$('pause').textContent=p?'▶':'II';
+  if(p){ovT.textContent='Pauza';ovP.textContent='Odmori malo.';$('start').textContent='Nastavi';ov.hidden=false}
+  else{ov.hidden=true;last=performance.now();requestAnimationFrame(loop)}}
+function hud(){scoreEl.textContent=st.score;livesEl.textContent='❤'.repeat(Math.max(st.lives,0))+'♡'.repeat(Math.max(3-st.lives,0))}
+
+function spawn(){
+  const r=Math.random(),lv=st.level;
+  const kind=r<Math.min(.12+lv*.025,.32)?'wasp':r>.95?'gold':'plum';
+  const sp=110+lv*18+Math.random()*40;
+  st.items.push({kind,x:30+Math.random()*(W-60),y:60,vy:kind=='wasp'?sp*.9:sp,vx:kind=='wasp'?(Math.random()<.5?-1:1)*(30+lv*6):0,r:kind=='wasp'?16:15,a:Math.random()*6})
+}
+function burst(x,y,col,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=60+Math.random()*140;st.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,l:.6,col})}}
+
+const BY=H-70,BW=84;
+function update(dt){
+  st.t+=dt;
+  st.x+=(st.tx-st.x)*Math.min(1,dt*14);
+  if(keys.l)st.tx-=520*dt;if(keys.r)st.tx+=520*dt;
+  st.tx=Math.max(BW/2,Math.min(W-BW/2,st.tx));
+  st.level=1+Math.floor(st.score/10);
+  st.spawn-=dt;if(st.spawn<=0){spawn();st.spawn=Math.max(.32,1.1-st.level*.07)*(0.7+Math.random()*.6)}
+  for(const it of st.items){
+    it.y+=it.vy*dt;it.a+=dt*6;
+    if(it.vx){it.x+=it.vx*dt;if(it.x<20||it.x>W-20)it.vx*=-1}
+    if(!it.done&&it.y>BY-6&&it.y<BY+20&&Math.abs(it.x-st.x)<BW/2+4){
+      it.done=true;
+      if(it.kind=='wasp'){st.lives--;st.shake=.3;burst(it.x,it.y,'#ffcc1a',14);text(it.x,it.y,'Jao!','#ff5a5a');beep(140,.25,'sawtooth')}
+      else{const p=it.kind=='gold'?5:1;st.score+=p;burst(it.x,it.y,it.kind=='gold'?'#ffc82e':'#9b5cc9',10);text(it.x,it.y-10,'+'+p,it.kind=='gold'?'#ffc82e':'#fff');beep(it.kind=='gold'?880:520+Math.random()*80,.12)}
+      hud()
+    }
+    if(!it.done&&it.y>H-30){it.done=true;if(it.kind!='wasp'){st.lives--;st.shake=.2;burst(it.x,H-34,'#6d3a94',8);beep(220,.2,'square');hud()}}
+  }
+  st.items=st.items.filter(i=>!i.done);
+  for(const p of st.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.l-=dt}
+  st.parts=st.parts.filter(p=>p.l>0);
+  for(const t of st.texts){t.y-=50*dt;t.l-=dt}
+  st.texts=st.texts.filter(t=>t.l>0);
+  st.shake=Math.max(0,st.shake-dt);
+  if(st.lives<=0)over()
+}
+function text(x,y,s,col){st.texts.push({x,y,s,col,l:.8})}
+
+// drawing
+function sky(){
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#7cc6ee');g.addColorStop(1,'#d9f0fb');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#fff8';for(const [x,y,s] of [[70,150,1],[300,210,.8],[200,110,.6]]){const ox=((x+st.t*8*s)%(W+120))-60;cloud(ox,y,s)}
+  ctx.fillStyle='#8ccf6b';ctx.beginPath();ctx.moveTo(0,H-120);ctx.quadraticCurveTo(110,H-175,230,H-125);ctx.quadraticCurveTo(320,H-90,W,H-140);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+  ctx.fillStyle='#5fae4a';ctx.fillRect(0,H-40,W,40);
+  ctx.fillStyle='#4f9a3d';for(let x=0;x<W;x+=14){ctx.beginPath();ctx.moveTo(x,H-40);ctx.lineTo(x+5,H-50);ctx.lineTo(x+10,H-40);ctx.fill()}
+}
+function cloud(x,y,s){ctx.beginPath();ctx.arc(x,y,22*s,0,7);ctx.arc(x+24*s,y-10*s,26*s,0,7);ctx.arc(x+50*s,y,20*s,0,7);ctx.fill()}
+function branch(){
+  ctx.strokeStyle='#6b4226';ctx.lineCap='round';ctx.lineWidth=16;ctx.beginPath();ctx.moveTo(-10,40);ctx.quadraticCurveTo(200,70,W+10,30);ctx.stroke();
+  ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(120,55);ctx.lineTo(150,90);ctx.moveTo(280,48);ctx.lineTo(260,85);ctx.stroke();
+  for(let i=0;i<13;i++){const x=i*33+8,y=40+Math.sin(i*1.7)*14;leaf(x,y+(i%2?14:-6),(i%2?.6:-.6)+Math.sin(st.t*2+i)*.08)}
+  plumAt(150,98,1,'plum',0);plumAt(258,92,.9,'plum',0)
+}
+function leaf(x,y,a){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle='#4aa63f';ctx.beginPath();ctx.ellipse(0,0,20,8,0,0,7);ctx.fill();ctx.strokeStyle='#2f7a2a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-18,0);ctx.lineTo(18,0);ctx.stroke();ctx.restore()}
+function plumAt(x,y,s,kind,a){
+  ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(a)*.15);ctx.scale(s,s);
+  ctx.strokeStyle='#6b4226';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(2,-24);ctx.stroke();
+  ctx.fillStyle='#4aa63f';ctx.beginPath();ctx.ellipse(8,-22,8,4,-.5,0,7);ctx.fill();
+  const g=ctx.createRadialGradient(-5,-6,2,0,0,20);
+  if(kind=='gold'){g.addColorStop(0,'#fff3b0');g.addColorStop(1,'#e8a400')}else{g.addColorStop(0,'#a76ad6');g.addColorStop(1,'#4b2468')}
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,14,17,0,0,7);ctx.fill();
+  ctx.strokeStyle=kind=='gold'?'#c98a00':'#3a1a52';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-15);ctx.quadraticCurveTo(4,0,0,15);ctx.stroke();
+  ctx.fillStyle='#fff7';ctx.beginPath();ctx.ellipse(-6,-6,3,6,-.3,0,7);ctx.fill();
+  if(kind=='gold'){ctx.fillStyle='#fff';const k=Math.sin(a*2)*.5+.5;ctx.globalAlpha=k;star(14,-14,5);ctx.globalAlpha=1}
+  ctx.restore()
+}
+function star(x,y,r){ctx.beginPath();for(let i=0;i<8;i++){const rr=i%2?r*.35:r,an=i*Math.PI/4;ctx.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr)}ctx.fill()}
+function wasp(it){
+  ctx.save();ctx.translate(it.x,it.y);if(it.vx<0)ctx.scale(-1,1);
+  const f=Math.sin(st.t*50)*.5;
+  ctx.fillStyle='#e6f6ffcc';ctx.beginPath();ctx.ellipse(-4,-13,9,5,-.6+f,0,7);ctx.ellipse(6,-13,9,5,.6-f,0,7);ctx.fill();
+  ctx.fillStyle='#ffcc1a';ctx.beginPath();ctx.ellipse(0,0,17,11,0,0,7);ctx.fill();
+  ctx.save();ctx.clip();ctx.fillStyle='#1d1d1d';for(const sx of [-9,-1,7])ctx.fillRect(sx,-12,4,24);ctx.restore();
+  ctx.fillStyle='#1d1d1d';ctx.beginPath();ctx.arc(17,-1,7,0,7);ctx.fill();
+  ctx.beginPath();ctx.moveTo(-17,-3);ctx.lineTo(-25,0);ctx.lineTo(-17,3);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(19,-3,2.4,0,7);ctx.fill();
+  ctx.strokeStyle='#1d1d1d';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(20,-7);ctx.quadraticCurveTo(24,-15,28,-14);ctx.stroke();
+  ctx.restore()
+}
+function basket(){
+  const x=st.x,y=BY;
+  ctx.fillStyle='#0002';ctx.beginPath();ctx.ellipse(x,H-36,BW/2,6,0,0,7);ctx.fill();
+  ctx.strokeStyle='#8a5a2b';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,BW/2-6,Math.PI,0);ctx.stroke();
+  ctx.fillStyle='#c98b4a';ctx.beginPath();ctx.moveTo(x-BW/2,y);ctx.lineTo(x+BW/2,y);ctx.lineTo(x+BW/2-10,y+34);ctx.lineTo(x-BW/2+10,y+34);ctx.closePath();ctx.fill();
+  ctx.save();ctx.clip();ctx.strokeStyle='#9a6431';ctx.lineWidth=2;
+  for(let i=-BW;i<BW;i+=10){ctx.beginPath();ctx.moveTo(x+i,y);ctx.lineTo(x+i+16,y+34);ctx.stroke();ctx.beginPath();ctx.moveTo(x+i+16,y);ctx.lineTo(x+i,y+34);ctx.stroke()}
+  ctx.restore();
+  ctx.fillStyle='#a8703a';ctx.fillRect(x-BW/2-3,y-4,BW+6,8);
+  const n=Math.min(st.score,12);for(let i=0;i<n;i++)if(i<5){ctx.fillStyle=i%2?'#7b3fa8':'#5e2c87';ctx.beginPath();ctx.arc(x-24+i*12,y-5,7,Math.PI,0);ctx.fill()}
+}
+function draw(){
+  ctx.save();if(st.shake>0)ctx.translate((Math.random()-.5)*10*st.shake*3,(Math.random()-.5)*10*st.shake*3);
+  sky();branch();
+  for(const it of st.items)it.kind=='wasp'?wasp(it):plumAt(it.x,it.y,1,it.kind,it.a);
+  basket();
+  for(const p of st.parts){ctx.globalAlpha=Math.max(p.l/.6,0);ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,4,0,7);ctx.fill()}
+  ctx.globalAlpha=1;ctx.textAlign='center';ctx.font='700 24px Fredoka,system-ui,sans-serif';
+  for(const t of st.texts){ctx.globalAlpha=Math.max(t.l/.8,0);ctx.lineWidth=4;ctx.strokeStyle='#24132f';ctx.strokeText(t.s,t.x,t.y);ctx.fillStyle=t.col;ctx.fillText(t.s,t.x,t.y)}
+  ctx.globalAlpha=1;
+  if(running){ctx.font='600 16px Fredoka,system-ui,sans-serif';ctx.fillStyle='#24132fb0';ctx.fillText('Nivo '+st.level,W/2,H-14)}
+  ctx.restore()
+}
+function loop(now){
+  if(!running||paused)return;
+  const dt=Math.min((now-last)/1000,.05);last=now;update(dt);draw();
+  if(running)requestAnimationFrame(loop)
+}
+draw();
+
+// input
+const keys={l:false,r:false};
+function toX(e){const b=cv.getBoundingClientRect();return (e.clientX-b.left)/b.width*W}
+cv.addEventListener('pointerdown',e=>{st.tx=toX(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(e.pointerType=='mouse'||e.buttons||e.pressure)st.tx=toX(e)});
+cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+addEventListener('keydown',e=>{
+  const k=e.key;
+  if(k=='ArrowLeft'||k=='a'||k=='A'){keys.l=true;if(running)e.preventDefault()}
+  else if(k=='ArrowRight'||k=='d'||k=='D'){keys.r=true;if(running)e.preventDefault()}
+  else if(k=='p'||k=='P')setPause(!paused);
+  else if(k==' '&&!ov.hidden&&document.activeElement.tagName!='BUTTON'){e.preventDefault();$('start').click()}
+});
+addEventListener('keyup',e=>{const k=e.key;if(k=='ArrowLeft'||k=='a'||k=='A')keys.l=false;if(k=='ArrowRight'||k=='d'||k=='D')keys.r=false});
+$('start').addEventListener('click',()=>{if(running&&paused)setPause(false);else start()});
+$('pause').addEventListener('click',()=>setPause(!paused));
+$('heroPlay').addEventListener('click',()=>{document.querySelector('.game').scrollIntoView({block:'center'});if(!running)start();else if(paused)setPause(false)});
+$('sound').addEventListener('click',()=>{sound=!sound;$('sound').textContent='Zvuk: '+(sound?'uključen':'isključen')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)setPause(true)});
+}
+</script>
+</body>
